@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Haftverwaltung Köln NRW</title>
+    <link rel="icon" type="image/png" href="/assets/logo.png" />
+    <link rel="shortcut icon" href="/assets/logo.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="loadingScreen" class="loading-screen">
+      <div class="loading-box">
+        <img src="/assets/logo.png" alt="Haftverwaltung Köln NRW" class="loading-logo" />
+        <p>Wird geladen...</p>
+        <div class="loading-bar"><span></span></div>
+      </div>
+    </div>
+    <div id="bgWatermark" class="bg-watermark"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <img src="/assets/logo.png" alt="Haftverwaltung Köln NRW" class="brand-logo" />
+        <div class="brand-copy">
+          <h1>Haftverwaltungssoftware</h1>
+          <p>Koeln NRW</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="themeToggle" type="button">Dark Mode</button>
+        <div id="userInfo"></div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section id="loginCard" class="card login-card">
+        <h2>Login</h2>
+        <form id="loginForm" class="form">
+          <label>Benutzername <input name="username" required /></label>
+          <label>Passwort <input name="password" type="password" required /></label>
+          <button type="submit">Anmelden</button>
+        </form>
+        <p class="hint"><strong>Hinweis:</strong> Diese Software ist rein fiktiv und nur fuer fivm.</p>
+      </section>
+
+      <section id="appSection" class="hidden">
+        <article id="forcePasswordCard" class="card hidden" style="margin-bottom: 12px; max-width: 560px">
+          <h3>Passwort aendern erforderlich</h3>
+          <p class="hint">Du bist mit einem Einmal-Passwort angemeldet. Bitte jetzt ein neues Passwort setzen.</p>
+          <form id="passwordChangeForm" class="form">
+            <label>Aktuelles Passwort <input name="currentPassword" type="password" required /></label>
+            <label>Neues Passwort <input name="newPassword" type="password" minlength="6" required /></label>
+            <label>Neues Passwort wiederholen <input name="confirmPassword" type="password" minlength="6" required /></label>
+            <button type="submit">Passwort speichern</button>
+          </form>
+        </article>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="dashboard">Dashboard</button>
+          <button class="tab" data-tab="insassen">Aktuelle Insassen</button>
+          <button class="tab" data-tab="transporte-aktuell">Aktuelle Transporte</button>
+          <button class="tab" data-tab="akten">Akten</button>
+          <button class="tab" data-tab="log">Log-Kanal</button>
+          <button class="tab" data-tab="transport">Transport</button>
+          <button class="tab" data-tab="entlassung">Fruehere Entlassung</button>
+          <button class="tab" data-tab="datenschutz">Datenschutz</button>
+          <button class="tab" data-tab="settings">Einstellungen</button>
+          <button class="tab hidden" id="adminTabBtn" data-tab="admin">Admin-Panel</button>
+          <button id="logoutBtn" class="logout" type="button">Logout</button>
+        </div>
+
+        <div id="dashboard" class="tab-content active">
+          <div class="grid4">
+            <article class="card metric dash-nav" data-target-tab="akten"><h3>Akten</h3><p id="mCases">0</p></article>
+            <article class="card metric dash-nav" data-target-tab="transport"><h3>Offene Transporte</h3><p id="mTransports">0</p></article>
+            <article class="card metric dash-nav" data-target-tab="log"><h3>Log-Eintraege</h3><p id="mLogs">0</p></article>
+            <article class="card metric dash-nav" data-target-tab="entlassung"><h3>Fruehere Entlassungen</h3><p id="mReleases">0</p></article>
+          </div>
+          <article class="card">
+            <h3>Neueste Log-Eintraege</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Zeit</th><th>Akte</th><th>Kanal</th><th>Stufe</th><th>Nachricht</th></tr></thead>
+                <tbody id="dashLogs"></tbody>
+              </table>
+            </div>
+          </article>
+          <div class="grid2" style="margin-top: 12px">
+            <article class="card">
+              <h3>Neueste Akten</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Zeit</th><th>Akte</th><th>Name</th><th>Status</th></tr></thead>
+                  <tbody id="dashCases"></tbody>
+                </table>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Neueste Transporte</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Zeit</th><th>Akte</th><th>Status</th><th>Termin</th></tr></thead>
+                  <tbody id="dashTransports"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+          <article class="card" style="margin-top: 12px">
+            <h3>Neueste Entlassungen</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Zeit</th><th>Akte</th><th>Rolle</th><th>Name</th><th>Datum</th></tr></thead>
+                <tbody id="dashReleases"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <div id="insassen" class="tab-content">
+          <article class="card">
+            <h3>Aktuelle Insassenliste</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Akte</th><th>Name</th><th>Status</th><th>Stufe</th><th>Quelle</th><th>Zelle</th><th>Timer Status</th><th>Restzeit</th><th>Gesamt</th><th>Infos</th><th>Notizen</th></tr></thead>
+                <tbody id="inmateRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <div id="transporte-aktuell" class="tab-content">
+          <article class="card">
+            <h3>Aktuelle Transporte</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Zeit</th><th>Akte</th><th>Von</th><th>Nach</th><th>Typ</th><th>Status</th><th>Notiz</th></tr></thead>
+                <tbody id="transportCurrentRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <div id="akten" class="tab-content">
+          <div class="grid2">
+            <article class="card">
+              <h3>Neue Akte</h3>
+              <form id="caseForm" class="form">
+                <p class="hint">Aktenzeichen wird automatisch erzeugt.</p>
+                <label>Name Person <input name="personName" required /></label>
+                <label>Status <input name="status" placeholder="z. B. In Haft" required /></label>
+                <label>Sicherheitsstufe
+                  <select name="securityLevel" required>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                  </select>
+                </label>
+                <label>Herkunft
+                  <select name="detentionSource" id="caseDetentionSource" required>
+                    <option>U-Haft</option>
+                    <option>Landespolizei</option>
+                    <option>Justivollzugsanstallt Köln</option>
+                  </select>
+                </label>
+                <label id="caseCellLabel">Zelle
+                  <select name="cellNumber" id="caseCellNumber">
+                    <option value="">Bitte waehlen</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                  </select>
+                </label>
+                <label>Insassen-Infos (Freitext)
+                  <textarea name="inmateInfo" placeholder="z. B. Besonderheiten, Gesundheitsinfo, Hinweise"></textarea>
+                </label>
+                <label>Akten-Notizen (Freitext)
+                  <textarea name="caseNotes" placeholder="z. B. Verlauf, Massnahmen, interne Notizen"></textarea>
+                </label>
+                <button type="submit">Akte speichern</button>
+              </form>
+            </article>
+            <article class="card">
+              <h3>Aktenliste</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>ID</th><th>Aktenzeichen</th><th>Name</th><th>Status</th><th>Stufe</th><th>Quelle</th><th>Zelle</th><th>Infos</th><th>Notizen</th><th>Aktion</th></tr></thead>
+                  <tbody id="caseRows"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+          <article class="card" style="margin-top: 12px">
+            <h3>Akte aus PDF erstellen</h3>
+            <form id="casePdfForm" class="form">
+              <label>PDF-Datei
+                <input id="casePdfFile" name="file" type="file" accept=".pdf,application/pdf" required />
+              </label>
+              <label>Name Person <input id="casePdfPersonName" name="personName" required /></label>
+              <label>Status <input name="status" value="In Haft" required /></label>
+              <label>Sicherheitsstufe
+                <select name="securityLevel" required>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </label>
+                <label>Herkunft
+                  <select name="detentionSource" id="casePdfDetentionSource" required>
+                    <option>U-Haft</option>
+                    <option>Landespolizei</option>
+                    <option>Justivollzugsanstallt KÃ¶ln</option>
+                  </select>
+                </label>
+                <label id="casePdfCellLabel">Zelle
+                  <select name="cellNumber" id="casePdfCellNumber">
+                    <option value="">Bitte waehlen</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                  </select>
+                </label>
+              <label>Insassen-Infos (Freitext)
+                <textarea name="inmateInfo"></textarea>
+              </label>
+              <label>Akten-Notizen (Freitext)
+                <textarea name="caseNotes"></textarea>
+              </label>
+              <button type="submit">Akte aus PDF erstellen</button>
+              <p class="hint">Das PDF wird automatisch als Anhang in der neuen Akte gespeichert.</p>
+            </form>
+          </article>
+          <article class="card" style="margin-top: 12px">
+            <h3>Dateien zur Akte (PDF/PNG)</h3>
+            <div class="grid2">
+              <form id="attachmentForm" class="form">
+                <label>Akte <select name="caseId" id="attachmentCaseId" required></select></label>
+                <label>Datei (max. 10 MB)
+                  <input id="attachmentFile" name="file" type="file" accept=".pdf,image/png,application/pdf" required />
+                </label>
+                <button type="submit">Datei hochladen</button>
+                <p class="hint">Erlaubt sind nur PDF und PNG.</p>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Zeit</th><th>Dateiname</th><th>Typ</th><th>Groesse</th><th>Aktion</th></tr></thead>
+                  <tbody id="attachmentRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+          <article class="card" style="margin-top: 12px">
+            <h3>Hafttimer</h3>
+            <div class="grid2">
+              <form id="timerForm" class="form">
+                <label>Akte <select name="caseId" id="timerCaseId" required></select></label>
+                <label>Dauer in Minuten (fuer Neu starten)
+                  <input name="minutes" type="number" min="1" max="10080" value="60" required />
+                </label>
+                <div class="timer-actions">
+                  <button type="button" id="timerStartBtn">Fortsetzen</button>
+                  <button type="button" id="timerPauseBtn">Pausieren</button>
+                  <button type="button" id="timerResetBtn">Neu starten</button>
+                </div>
+                <p class="hint">Sobald die Zeit ablaeuft, wird die Akte automatisch geloescht.</p>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Akte</th><th>Name</th><th>Status</th><th>Restzeit</th><th>Gesamt</th></tr></thead>
+                  <tbody id="timerRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div id="log" class="tab-content">
+          <div class="grid2">
+            <article class="card">
+              <h3>Neuer Log-Eintrag</h3>
+              <form id="logForm" class="form">
+                <label>Akte <select name="caseId" id="logCaseId" required></select></label>
+                <label>Kanal <input name="channel" placeholder="z. B. Vollzug-Nord" required /></label>
+                <label>Stufe
+                  <select name="level" required>
+                    <option value="info">Info</option>
+                    <option value="warnung">Warnung</option>
+                    <option value="kritisch">Kritisch</option>
+                  </select>
+                </label>
+                <label>Nachricht <textarea name="message" required></textarea></label>
+                <button type="submit">Log speichern</button>
+              </form>
+            </article>
+            <article class="card">
+              <h3>Log-Kanal Verlauf</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Zeit</th><th>Akte</th><th>Kanal</th><th>Stufe</th><th>Nachricht</th></tr></thead>
+                  <tbody id="logRows"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div id="transport" class="tab-content">
+          <div class="grid2">
+            <article class="card">
+              <h3>Transport anlegen</h3>
+              <form id="transportForm" class="form">
+                <label>Akte <select name="caseId" id="transportCaseId" required></select></label>
+                <label>Von <input name="fromLocation" placeholder="z. B. U-Haft Berlin" required /></label>
+                <label>Nach <input name="toLocation" placeholder="z. B. JVA Koeln" required /></label>
+                <label>Typ
+                  <select name="transportType" required>
+                    <option>U-Haft</option>
+                    <option>Landespolizei</option>
+                    <option>Justivollzugsanstallt Köln</option>
+                  </select>
+                </label>
+                <label>Status
+                  <select name="status" required>
+                    <option>geplant</option>
+                    <option>unterwegs</option>
+                    <option>abgeschlossen</option>
+                  </select>
+                </label>
+                <label>Termin <input name="scheduledAt" type="datetime-local" required /></label>
+                <label>Notiz <textarea name="notes"></textarea></label>
+                <button type="submit">Transport speichern</button>
+              </form>
+            </article>
+            <article class="card">
+              <h3>Transportuebersicht</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Zeit</th><th>Akte</th><th>Von</th><th>Nach</th><th>Typ</th><th>Status</th><th>Aktion</th></tr></thead>
+                  <tbody id="transportRows"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div id="entlassung" class="tab-content">
+          <div class="grid2">
+            <article class="card">
+              <h3>Fruehere Entlassung dokumentieren</h3>
+              <form id="releaseForm" class="form">
+                <label>Akte <select name="caseId" id="releaseCaseId" required></select></label>
+                <label>Entscheidungsdatum <input name="decisionDate" type="date" required /></label>
+                <label>Grund <textarea name="reason" required></textarea></label>
+                <label>Name Verantwortlich <input name="actorName" required /></label>
+                <label>Aufgabe / Rolle
+                  <select name="actorRole" required>
+                    <option>Richter</option>
+                    <option>Anwalt</option>
+                    <option>Staatsanwaltschaft</option>
+                    <option>Direktor</option>
+                  </select>
+                </label>
+                <label>Dienstnummer <input name="actorDienstnummer" required /></label>
+                <button type="submit">Eintrag speichern</button>
+              </form>
+            </article>
+            <article class="card">
+              <h3>Entlassungsakten</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Datum</th><th>Akte</th><th>Rolle</th><th>Name</th><th>Dienstnummer</th><th>Grund</th></tr></thead>
+                  <tbody id="releaseRows"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div id="datenschutz" class="tab-content">
+          <article class="card">
+            <h3>Datenschutzerklaerung</h3>
+            <div class="settings-list">
+              <p>Diese Software ist ein fiktives Projekt und ausschliesslich fuer fivm bestimmt.</p>
+              <p>Es besteht kein Anspruch auf reale, behoerdliche oder rechtliche Verwendung.</p>
+              <p>Alle eingegebenen Daten dienen ausschliesslich zu Test- und Demonstrationszwecken.</p>
+              <p>Bitte keine echten personenbezogenen Daten eingeben oder dauerhaft speichern.</p>
+              <p>Bei lokalem Betrieb werden Daten in der verbundenen Datenbank gespeichert, bis sie geloescht werden.</p>
+              <p>Der Zugriff darf nur durch berechtigte Nutzer im vorgesehenen Testkontext erfolgen.</p>
+            </div>
+          </article>
+        </div>
+
+        <div id="admin" class="tab-content">
+          <div class="grid4" style="margin-bottom: 12px">
+            <article class="card metric"><h3>Benutzer gesamt</h3><p id="aUsersTotal">0</p></article>
+            <article class="card metric"><h3>Admins</h3><p id="aAdminsTotal">0</p></article>
+            <article class="card metric"><h3>Einmalpasswort aktiv</h3><p id="aForcePwdTotal">0</p></article>
+            <article class="card">
+              <h3>Rollen</h3>
+              <p id="aRolesSummary" class="hint">-</p>
+            </article>
+          </div>
+          <div class="grid2">
+            <article class="card">
+              <h3>Neuen User anlegen</h3>
+              <form id="userForm" class="form">
+                <label>Benutzername <input name="username" required /></label>
+                <label>Passwort <input name="password" type="password" required /></label>
+                <label>Name <input name="fullName" required /></label>
+                <label>Rolle
+                  <select name="role" required>
+                    <option>Vollzugsbeamter</option>
+                    <option>SGJ</option>
+                    <option>Direktor</option>
+                    <option>U-Haft</option>
+                    <option>DEZ.Leitung</option>
+                    <option>DEZ.Stv.Leitung</option>
+                    <option>Admin</option>
+                  </select>
+                </label>
+                <label>Dienstnummer <input name="dienstnummer" required /></label>
+                <label>Sicherheitsstufe
+                  <select name="securityClearance" required>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                  </select>
+                </label>
+                <button type="submit">User erstellen</button>
+              </form>
+              <hr />
+              <h3>Einmal-Zugang erstellen</h3>
+              <form id="oneTimeUserForm" class="form">
+                <label>Benutzername <input name="username" required /></label>
+                <label>Name <input name="fullName" required /></label>
+                <label>Rolle
+                  <select name="role" required>
+                    <option>Vollzugsbeamter</option>
+                    <option>SGJ</option>
+                    <option>Direktor</option>
+                    <option>U-Haft</option>
+                    <option>DEZ.Leitung</option>
+                    <option>DEZ.Stv.Leitung</option>
+                    <option>Admin</option>
+                  </select>
+                </label>
+                <label>Dienstnummer <input name="dienstnummer" required /></label>
+                <label>Sicherheitsstufe
+                  <select name="securityClearance" required>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                  </select>
+                </label>
+                <button type="submit">Einmal-Zugang erzeugen</button>
+              </form>
+            </article>
+            <article class="card">
+              <h3>Benutzerverwaltung</h3>
+              <div class="form" style="margin-bottom: 10px">
+                <label>Suche
+                  <input id="adminUserSearch" placeholder="Username, Name, Dienstnummer" />
+                </label>
+                <label>Rollenfilter
+                  <select id="adminRoleFilter">
+                    <option value="">Alle Rollen</option>
+                    <option>Vollzugsbeamter</option>
+                    <option>SGJ</option>
+                    <option>Direktor</option>
+                    <option>U-Haft</option>
+                    <option>DEZ.Leitung</option>
+                    <option>DEZ.Stv.Leitung</option>
+                    <option>Admin</option>
+                  </select>
+                </label>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Rolle</th><th>Dienstnummer</th><th>Stufe</th><th>Passwort</th><th>Aktion</th></tr></thead>
+                  <tbody id="userRows"></tbody>
+                </table>
+              </div>
+              <hr />
+              <h3>Benutzer bearbeiten</h3>
+              <form id="userEditForm" class="form">
+                <input id="editUserId" name="id" type="hidden" />
+                <label>Benutzername <input id="editUsername" name="username" required /></label>
+                <label>Name <input id="editFullName" name="fullName" required /></label>
+                <label>Rolle
+                  <select id="editRole" name="role" required>
+                    <option>Vollzugsbeamter</option>
+                    <option>SGJ</option>
+                    <option>Direktor</option>
+                    <option>U-Haft</option>
+                    <option>DEZ.Leitung</option>
+                    <option>DEZ.Stv.Leitung</option>
+                    <option>Admin</option>
+                  </select>
+                </label>
+                <label>Dienstnummer <input id="editDienstnummer" name="dienstnummer" required /></label>
+                <label>Sicherheitsstufe
+                  <select id="editSecurityClearance" name="securityClearance" required>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                  </select>
+                </label>
+                <button type="submit">Aenderungen speichern</button>
+              </form>
+            </article>
+          </div>
+        </div>
+
+        <div id="settings" class="tab-content">
+          <div class="grid2">
+            <article class="card">
+              <h3>Account-Infos</h3>
+              <div class="settings-list">
+                <p><strong>Name:</strong> <span id="accName">-</span></p>
+                <p><strong>Username:</strong> <span id="accUsername">-</span></p>
+                <p><strong>Rolle:</strong> <span id="accRole">-</span></p>
+                <p><strong>Dienstnummer:</strong> <span id="accDienstnummer">-</span></p>
+                <p><strong>Sicherheitsstufe:</strong> <span id="accLevel">-</span></p>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Darstellung</h3>
+              <form id="appearanceForm" class="form">
+                <label>Hintergrundfarbe
+                  <input id="bgColorInput" name="bgColor" type="color" value="#1f4f70" />
+                </label>
+                <label>Cursor
+                  <select id="cursorSelect" name="cursor">
+                    <option value="default">Standard</option>
+                    <option value="pointer">Pointer</option>
+                    <option value="crosshair">Crosshair</option>
+                    <option value="cell">Cell</option>
+                    <option value="text">Text</option>
+                  </select>
+                </label>
+                <label class="inline-check">
+                  <input id="watermarkToggle" name="watermarkEnabled" type="checkbox" checked />
+                  <span>Logo im Hintergrund anzeigen</span>
+                </label>
+                <label>Logo-Sichtbarkeit
+                  <input id="watermarkOpacity" name="watermarkOpacity" type="range" min="2" max="22" value="9" />
+                </label>
+                <button type="submit">Einstellungen speichern</button>
+              </form>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2023 Haftverwaltungssoftware. Fiktive Software nur fuer fivm.</p>
+    </footer>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

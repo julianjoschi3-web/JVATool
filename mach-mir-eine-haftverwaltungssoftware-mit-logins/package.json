@@ -1,0 +1,22 @@
+{
+  "name": "haftverwaltungssoftware",
+  "version": "1.0.0",
+  "description": "Haftverwaltungssoftware mit Login, Akten, Sicherheitsstufen, Log-Kanal und Transportverwaltung",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "db:test": "node scripts/db-test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-session": "^2.1.1",
+    "express": "^5.2.1",
+    "pg": "^8.20.0",
+    "serverless-http": "^4.0.0"
+  }
+}
